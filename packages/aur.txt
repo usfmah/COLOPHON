@@ -1,0 +1,2 @@
+# AUR packages (Arch & Arch-based distros; installed via yay or paru)
+quickshell-git

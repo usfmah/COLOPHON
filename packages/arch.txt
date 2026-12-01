@@ -1,0 +1,22 @@
+# Core compositor, shell, terminal, and utilities (Arch pacman)
+niri
+foot
+fish
+swaybg
+swaylock
+grim
+slurp
+wl-clipboard
+libnotify
+python
+curl
+unzip
+fontconfig
+wireplumber
+networkmanager
+bluez-utils
+power-profiles-daemon
+brightnessctl
+playerctl
+ttf-ibm-plex
+noto-fonts

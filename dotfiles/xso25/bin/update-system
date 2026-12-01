@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Distro-agnostic system update script
+if command -v paru &>/dev/null; then
+    paru -Syu
+elif command -v dnf &>/dev/null; then
+    sudo dnf upgrade
+elif command -v apt &>/dev/null; then
+    sudo apt update && sudo apt upgrade
+else
+    echo "No supported package manager found"
+    exit 1
+fi

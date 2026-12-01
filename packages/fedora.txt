@@ -1,0 +1,24 @@
+# Core compositor, shell, terminal, and utilities (Fedora dnf)
+niri
+quickshell
+foot
+fish
+swaybg
+swaylock
+grim
+slurp
+wl-clipboard
+libnotify
+python3
+curl
+unzip
+fontconfig
+wireplumber
+NetworkManager
+bluez
+power-profiles-daemon
+brightnessctl
+playerctl
+ibm-plex-sans-fonts
+ibm-plex-mono-fonts
+google-noto-serif-fonts

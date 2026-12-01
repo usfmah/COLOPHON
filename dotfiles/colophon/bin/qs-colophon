@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Smart Quickshell launcher:
+# - Uses system /usr/bin/quickshell directly when it runs cleanly (Arch, updated Fedora).
+# - Falls back to isolated Qt 6.11.2 runtime in ~/.local/share/colophon/qt-6.11.2 if present
+#   (workaround for Fedora 44 Qt 6.11.1 vs Quickshell built against Qt 6.11.2).
+
+QT_ROOT="$HOME/.local/share/colophon/qt-6.11.2/root"
+QML_OVERLAY="$HOME/.local/share/colophon/qt-6.11.2/qml-overlay"
+
+if [[ -d "$QT_ROOT/usr/lib64" ]] && ! /usr/bin/quickshell --version >/dev/null 2>&1; then
+    export LD_LIBRARY_PATH="$QT_ROOT/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export QT_PLUGIN_PATH="$QT_ROOT/usr/lib64/qt6/plugins"
+    export QML2_IMPORT_PATH="$QT_ROOT/usr/lib64/qt6/qml:$QML_OVERLAY"
+    export QML_IMPORT_PATH="$QML2_IMPORT_PATH"
+    unset QT_QPA_PLATFORMTHEME
+fi
+
+export QT_QPA_PLATFORM="wayland"
+exec /usr/bin/quickshell "$@"

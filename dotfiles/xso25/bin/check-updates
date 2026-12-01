@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+if command -v checkupdates &>/dev/null; then
+    updates=$(checkupdates 2>/dev/null | wc -l)
+    aur_updates=$(paru -Qum 2>/dev/null | wc -l)
+    total=$((updates + aur_updates))
+elif command -v dnf &>/dev/null; then
+    updates=$(dnf check-update -q 2>/dev/null | grep -c "^[a-z0-9]")
+    total=$updates
+else
+    total=0
+fi
+
+if [ "$total" -gt 0 ]; then
+    printf '{"text": "%s", "alt": "%s", "tooltip": "Click to update", "class": "%s"}' "$total" "$total" "yellow"
+else
+    printf '{"text": "0", "alt": "0", "tooltip": "System up to date", "class": "green"}'
+fi

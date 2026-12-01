@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, initial-setup]
+  pull_request:
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shellcheck
+        run: shellcheck install.sh uninstall.sh lib/*.sh dotfiles/colophon/bin/qs-colophon
+
+  test-fedora:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install minimal test deps
+        run: dnf install -y python3
+      - name: Test dry-run, install, and uninstall
+        run: |
+          export HOME=/tmp/test-home
+          mkdir -p "$HOME/.config/niri"
+          echo "// old config" > "$HOME/.config/niri/config.kdl"
+          ./install.sh --dry-run
+          ./install.sh --skip-packages --skip-fonts -y
+          test -f "$HOME/.config/quickshell/colophon/shell.qml"
+          test -f "$HOME/.local/share/icons/colophon/index.theme"
+          ./uninstall.sh
+          grep -q "// old config" "$HOME/.config/niri/config.kdl"
+
+  test-arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install minimal test deps
+        run: pacman -Sy --noconfirm python
+      - name: Test dry-run, install, and uninstall
+        run: |
+          export HOME=/tmp/test-home
+          mkdir -p "$HOME/.config/niri"
+          echo "// old config" > "$HOME/.config/niri/config.kdl"
+          ./install.sh --dry-run
+          ./install.sh --skip-packages --skip-fonts -y
+          test -f "$HOME/.config/quickshell/colophon/shell.qml"
+          test -f "$HOME/.local/share/icons/colophon/index.theme"
+          ./uninstall.sh
+          grep -q "// old config" "$HOME/.config/niri/config.kdl"
