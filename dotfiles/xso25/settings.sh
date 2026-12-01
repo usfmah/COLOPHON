@@ -4,7 +4,7 @@
 # Change these to switch your default apps across the entire desktop.
 # ═══════════════════════════════════════════════════════════════════════
 
-export TERMINAL="alacritty"
+export TERMINAL="foot"
 export BROWSER="firefox"
 export FILE_MANAGER="nautilus"
 export LAUNCHER="rofi -show drun -theme $HOME/.config/niri/rofi-theme.rasi"
