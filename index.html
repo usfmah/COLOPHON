@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colophon — An Editorial niri Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<style>
+  :root {
+    --slate-0: #0b0c0f;
+    --slate-1: #0d0f13;
+    --slate-2: #111318;
+    --slate-3: #181b21;
+    --ink-0: #e7e2d7;
+    --ink-1: #b9b3a7;
+    --ink-2: #858076;
+    --ink-3: #5a5750;
+    --accent: #86b5a8;
+    --hairline: rgba(255,255,255,0.07);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--slate-0);
+    color: var(--ink-0);
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--ink-0); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px) 100px; }
+  header {
+    padding: 88px 0 64px;
+    border-bottom: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 36px 56px;
+    align-items: end;
+  }
+  .kicker {
+    font: 500 11px/1 'IBM Plex Mono', monospace;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 14px 0 12px;
+    font: 400 clamp(56px, 8vw, 108px)/0.92 'Newsreader', serif;
+    letter-spacing: -0.02em;
+  }
+  .meta { font: 400 13.5px/1.5 'IBM Plex Mono', monospace; color: var(--ink-2); }
+  .lead { margin: 0; font: 400 18px/1.65 'Newsreader', serif; color: var(--ink-1); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .btn {
+    display: inline-flex; align-items: center; height: 38px; padding: 0 18px;
+    border-radius: 8px; font: 500 13.5px/1 'IBM Plex Sans', sans-serif;
+  }
+  .btn-primary { background: var(--accent); color: var(--slate-2); }
+  .btn-primary:hover { color: var(--slate-2); filter: brightness(1.06); }
+  .btn-ghost { border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: var(--ink-0); }
+  section { padding-top: 84px; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+  .sec-num { font: italic 400 32px/1 'Newsreader', serif; color: var(--accent); }
+  h2 { margin: 0; font: 400 32px/1.1 'Newsreader', serif; }
+  .shot {
+    width: 100%; border-radius: 12px; border: 1px solid var(--hairline);
+    box-shadow: 0 32px 90px rgba(0,0,0,0.55); display: block;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 24px; margin-top: 28px; }
+  .card {
+    background: var(--slate-2); border: 1px solid var(--hairline); border-radius: 12px; padding: 20px;
+  }
+  .card h3 { margin: 0 0 8px; font: 500 11px/1 'IBM Plex Mono', monospace; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; }
+  .card p { margin: 0; font-size: 14px; color: var(--ink-1); }
+  .term-frame {
+    border-radius: 12px;
+    background: linear-gradient(180deg, #090b0f 0%, #06070a 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 24px 70px rgba(0,0,0,0.68);
+    overflow: hidden;
+  }
+  .term-head {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 36px; padding: 0 18px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font: 400 11.5px/1 'IBM Plex Mono', monospace; color: var(--ink-3);
+  }
+  .term-head span:first-child { color: var(--ink-2); }
+  .term-body {
+    margin: 0; padding: 22px 24px; overflow-x: auto;
+    font: 400 13.5px/1.85 'IBM Plex Mono', monospace; color: var(--ink-0);
+  }
+  .t-path { color: #86b5a8; }
+  .t-dim  { color: #5a5750; }
+  .t-git  { color: #93abd4; }
+  .t-flag { color: #b9b3a7; }
+  .t-str  { color: #a3bf8b; }
+  .t-cur  {
+    display: inline-block; width: 8px; height: 15px; vertical-align: -2px;
+    background: #e7e2d7; opacity: 0.85;
+  }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .swatch { border-radius: 10px; border: 1px solid var(--hairline); overflow: hidden; font: 400 12px/1.4 'IBM Plex Mono', monospace; }
+  .swatch-color { height: 64px; }
+  .swatch-info { padding: 10px 12px; background: var(--slate-2); color: var(--ink-1); }
+  footer {
+    margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--hairline);
+    display: flex; flex-wrap: wrap; gap: 12px 28px;
+    font: 400 12px/1.5 'IBM Plex Mono', monospace; color: var(--ink-3);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Wayland Workstation Dotfiles</div>
+      <h1>Colophon</h1>
+      <div class="meta">niri · Quickshell · foot · fish · Fedora &amp; Arch</div>
+      <div class="cta">
+        <a class="btn btn-primary" href="#install">Install</a>
+        <a class="btn btn-ghost" href="https://github.com/usfmah/COLOPHON">View on GitHub</a>
+      </div>
+    </div>
+    <p class="lead">A colophon is the note at the back of a well-made book recording its typefaces, paper, and press. This desktop brings the same restraint to Linux: slate surfaces, parchment ink, and a single verdigris focus ring.</p>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">I.</span><h2>The Desktop</h2></div>
+    <img class="shot" src="./assets/screenshots/desktop.png" alt="Colophon Desktop">
+    <div class="grid-4">
+      <div class="card"><h3>Top Bar</h3><p>36 px blurred hairline bar with Roman-numeral workspaces, active column strip, serif monogram title, monochrome tray, and lining-numeral clock.</p></div>
+      <div class="card"><h3>Launcher</h3><p>Fuzzy app search with verdigris match highlighting, real keybind hints, <code>&gt;</code> fish runner, and <code>=</code> live calculator.</p></div>
+      <div class="card"><h3>Quick Settings</h3><p>Live PipeWire sliders, NetworkManager &amp; Bluetooth toggles, power profiles, and four hairline system gauges.</p></div>
+      <div class="card"><h3>Wallpaper &amp; Readout</h3><p>Euclid’s <em>Elements I.1</em> over a 48 px graph grid with a live background-layer system readout that hides behind windows.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">II.</span><h2>In Practice</h2></div>
+    <div class="grid-2">
+      <img class="shot" src="./assets/screenshots/work.png" alt="Terminal and windows">
+      <img class="shot" src="./assets/screenshots/launcher.png" alt="Launcher">
+      <img class="shot" src="./assets/screenshots/quick-settings.png" alt="Quick settings">
+      <img class="shot" src="./assets/screenshots/notifications.png" alt="Notifications">
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">III.</span><h2>Palette</h2></div>
+    <div class="swatches">
+      <div class="swatch"><div class="swatch-color" style="background:#0d0f13"></div><div class="swatch-info">slate-1<br>#0d0f13</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#111318"></div><div class="swatch-info">slate-2<br>#111318</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#181b21"></div><div class="swatch-info">slate-3<br>#181b21</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#e7e2d7"></div><div class="swatch-info">ink-0<br>#e7e2d7</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#86b5a8"></div><div class="swatch-info">verdigris<br>#86b5a8</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#93abd4"></div><div class="swatch-info">slate blue<br>#93abd4</div></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="sec-head"><span class="sec-num">IV.</span><h2>Install</h2></div>
+    <div class="term-frame">
+      <div class="term-head">
+        <span>foot · ~/colophon</span>
+        <span>fish</span>
+      </div>
+      <pre class="term-body"><span class="t-path">~/colophon</span> <span class="t-dim">on</span> <span class="t-git">main</span>
+<span class="t-path">λ</span> git clone <span class="t-str">https://github.com/usfmah/COLOPHON.git</span>
+<span class="t-path">λ</span> cd COLOPHON
+<span class="t-path">λ</span> ./install.sh <span class="t-flag">--dry-run</span>   <span class="t-dim"># preview changes first</span>
+<span class="t-path">λ</span> ./install.sh              <span class="t-dim"># backs up existing configs automatically</span>
+<span class="t-path">λ</span> <span class="t-cur"></span></pre>
+    </div>
+  </section>
+
+  <footer>
+    <span>Set in Newsreader, IBM Plex Sans, and IBM Plex Mono.</span>
+    <span>MIT License · Fedora &amp; Arch Linux</span>
+    <span style="margin-left:auto;font:italic 400 15px/1 'Newsreader',serif;color:#858076">λ</span>
+  </footer>
+</div>
+</body>
+</html>
