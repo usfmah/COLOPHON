@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
-import Quickshell.Services.SystemTray
+import Quickshell.Services.Mpris
 
 PanelWindow {
     id: barWin
@@ -65,6 +65,29 @@ PanelWindow {
         return 4;
     }
 
+    readonly property var activePlayer: {
+        const players = Mpris.players.values;
+        if (!players || players.length === 0) return null;
+        for (let i = 0; i < players.length; i++) {
+            if (players[i].playbackState === MprisPlaybackState.Playing) return players[i];
+        }
+        for (let i = 0; i < players.length; i++) {
+            if (players[i].playbackState === MprisPlaybackState.Paused) return players[i];
+        }
+        return null;
+    }
+    readonly property bool hasMedia: activePlayer !== null
+    readonly property bool isPlaying: activePlayer !== null && activePlayer.playbackState === MprisPlaybackState.Playing
+    readonly property string mediaLabel: {
+        if (!activePlayer) return "";
+        const title = (activePlayer.trackTitle || "").trim();
+        const artist = (activePlayer.trackArtist || "").trim();
+        if (title.length > 0) return title;
+        if (artist.length > 0) return artist;
+        const id = (activePlayer.identity || activePlayer.desktopEntry || "").trim();
+        return id.length > 0 ? id : "Media";
+    }
+
     property string dateStr: ""
     property string timeStr: ""
 
@@ -119,7 +142,7 @@ PanelWindow {
             launcherBtn: rectOf(launcherBtn),
             clockBtn: rectOf(clockBtn),
             clockRightEdge: Math.round((rectOf(clockBtn).x + rectOf(clockBtn).w) * 100) / 100,
-            trayCount: SystemTray.items.values.length,
+            hasMedia: hasMedia,
             litVolBars: litVolBars,
             colPosStr: colPosStr
         };
@@ -420,70 +443,100 @@ PanelWindow {
                         color: Qt.rgba(1, 1, 1, 0.08)
                     }
 
-                    // Monochrome System Tray (real StatusNotifier items as outline glyphs)
-                    Row {
-                        visible: SystemTray.items.values.length > 0
+                    // Media shortcut pill (MPRIS: YouTube, music, video — click to play/pause)
+                    Rectangle {
+                        id: mediaBtn
+                        visible: barWin.hasMedia
+                        height: 26
+                        width: mediaInnerRow.implicitWidth + 18
+                        radius: 7
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
+                        border.width: 1
+                        color: mediaMouse.containsMouse
+                            ? Qt.rgba(1, 1, 1, 0.06)
+                            : (barWin.isPlaying
+                                ? Qt.rgba(134 / 255, 181 / 255, 168 / 255, 0.08)
+                                : "transparent")
+                        border.color: barWin.isPlaying
+                            ? Qt.rgba(134 / 255, 181 / 255, 168 / 255, 0.24)
+                            : Qt.rgba(1, 1, 1, 0.07)
 
-                        Repeater {
-                            model: SystemTray.items.values
+                        Row {
+                            id: mediaInnerRow
+                            anchors.centerIn: parent
+                            spacing: 7
 
-                            delegate: Rectangle {
-                                id: trayBtn
-                                required property var modelData
-                                required property int index
-                                width: 26
-                                height: 26
-                                radius: 7
-                                color: trayMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                            // Pause bars when playing, minimal play glyph when paused
+                            Item {
+                                width: 10
+                                height: 10
+                                anchors.verticalCenter: parent.verticalCenter
 
-                                // Monochrome single-weight 1.5px outline glyph
-                                Rectangle {
+                                Row {
+                                    visible: barWin.isPlaying
                                     anchors.centerIn: parent
-                                    width: (trayBtn.index % 3 === 2) ? 8 : 10
-                                    height: (trayBtn.index % 3 === 2) ? 8 : 10
-                                    radius: (trayBtn.index % 3 === 0) ? 5 : ((trayBtn.index % 3 === 1) ? 3 : 1)
-                                    rotation: (trayBtn.index % 3 === 2) ? 45 : 0
-                                    color: "transparent"
-                                    border.width: 1.5
-                                    border.color: "#b9b3a7"
-                                }
+                                    spacing: 2.5
 
-                                // Unread / attention dot: 4px #86b5a8 at top 5, right 5
-                                Rectangle {
-                                    visible: trayBtn.modelData.status === Status.NeedsAttention
-                                    width: 4
-                                    height: 4
-                                    radius: 2
-                                    color: "#86b5a8"
-                                    anchors.top: parent.top
-                                    anchors.right: parent.right
-                                    anchors.topMargin: 5
-                                    anchors.rightMargin: 5
-                                }
-
-                                MouseArea {
-                                    id: trayMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: mouse => {
-                                        if (mouse.button === Qt.RightButton) {
-                                            trayBtn.modelData.secondaryActivate();
-                                        } else {
-                                            trayBtn.modelData.activate();
-                                        }
+                                    Rectangle {
+                                        width: 2
+                                        height: 8
+                                        radius: 1
+                                        color: "#86b5a8"
                                     }
+                                    Rectangle {
+                                        width: 2
+                                        height: 8
+                                        radius: 1
+                                        color: "#86b5a8"
+                                    }
+                                }
+
+                                Text {
+                                    visible: !barWin.isPlaying
+                                    anchors.centerIn: parent
+                                    anchors.verticalCenterOffset: -0.5
+                                    text: "▸"
+                                    color: mediaMouse.containsMouse ? "#e7e2d7" : "#858076"
+                                    font.family: "IBM Plex Sans"
+                                    font.pixelSize: 13
+                                }
+                            }
+
+                            Text {
+                                text: barWin.mediaLabel
+                                color: (barWin.isPlaying || mediaMouse.containsMouse) ? "#e7e2d7" : "#858076"
+                                font.family: "IBM Plex Sans"
+                                font.weight: Font.Normal
+                                font.pixelSize: 12
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                                width: Math.min(implicitWidth, 190)
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+
+                        MouseArea {
+                            id: mediaMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: mouse => {
+                                if (!barWin.activePlayer) return;
+                                if (mouse.button === Qt.RightButton) {
+                                    if (barWin.activePlayer.canGoNext) barWin.activePlayer.next();
+                                } else if (mouse.button === Qt.MiddleButton) {
+                                    if (barWin.activePlayer.canGoPrevious) barWin.activePlayer.previous();
+                                } else {
+                                    barWin.activePlayer.togglePlaying();
                                 }
                             }
                         }
                     }
 
-                    // Second divider (only when tray has items)
+                    // Second divider (only when media is active)
                     Rectangle {
-                        visible: SystemTray.items.values.length > 0
+                        visible: barWin.hasMedia
                         width: 1
                         height: 14
                         anchors.verticalCenter: parent.verticalCenter

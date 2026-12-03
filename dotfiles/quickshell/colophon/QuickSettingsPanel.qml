@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Services.SystemTray
 
 Scope {
     id: root
@@ -475,6 +476,127 @@ Scope {
                         }
                     }
 
+                    // 4b. System Tray apps (moved from TopBar — outline geometric glyphs + label)
+                    Item {
+                        visible: SystemTray.items.values.length > 0
+                        width: parent.width
+                        implicitHeight: visible ? (trayFlow.implicitHeight + 16) : 0
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            height: 1
+                            color: Qt.rgba(1, 1, 1, 0.06)
+                        }
+
+                        Row {
+                            id: trayHeaderRow
+                            y: 16
+                            width: parent.width
+                            spacing: 12
+
+                            Text {
+                                width: 44
+                                height: 26
+                                verticalAlignment: Text.AlignVCenter
+                                text: "tray"
+                                color: "#5a5750"
+                                font.family: "IBM Plex Mono"
+                                font.weight: Font.Normal
+                                font.pixelSize: 12
+                            }
+
+                            Flow {
+                                id: trayFlow
+                                width: parent.width - 56
+                                spacing: 6
+
+                                Repeater {
+                                    model: SystemTray.items.values
+
+                                    delegate: Rectangle {
+                                        id: trayItemBtn
+                                        required property var modelData
+                                        required property int index
+                                        height: 26
+                                        width: Math.min(trayItemRow.implicitWidth + 16, trayFlow.width)
+                                        radius: 7
+                                        border.width: 1
+                                        border.color: trayItemMouse.containsMouse
+                                            ? Qt.rgba(1, 1, 1, 0.14)
+                                            : Qt.rgba(1, 1, 1, 0.07)
+                                        color: trayItemMouse.containsMouse
+                                            ? Qt.rgba(1, 1, 1, 0.06)
+                                            : Qt.rgba(1, 1, 1, 0.025)
+
+                                        Row {
+                                            id: trayItemRow
+                                            anchors.centerIn: parent
+                                            spacing: 7
+
+                                            // Monochrome single-weight 1.5px outline glyph (same Colophon shapes)
+                                            Item {
+                                                width: 12
+                                                height: 12
+                                                anchors.verticalCenter: parent.verticalCenter
+
+                                                Rectangle {
+                                                    anchors.centerIn: parent
+                                                    width: (trayItemBtn.index % 3 === 2) ? 8 : 10
+                                                    height: (trayItemBtn.index % 3 === 2) ? 8 : 10
+                                                    radius: (trayItemBtn.index % 3 === 0) ? 5 : ((trayItemBtn.index % 3 === 1) ? 3 : 1)
+                                                    rotation: (trayItemBtn.index % 3 === 2) ? 45 : 0
+                                                    color: "transparent"
+                                                    border.width: 1.5
+                                                    border.color: trayItemMouse.containsMouse ? "#e7e2d7" : "#b9b3a7"
+                                                }
+                                            }
+
+                                            Text {
+                                                text: trayItemBtn.modelData.title || trayItemBtn.modelData.id || "app"
+                                                color: trayItemMouse.containsMouse ? "#e7e2d7" : "#b9b3a7"
+                                                font.family: "IBM Plex Sans"
+                                                font.weight: Font.Normal
+                                                font.pixelSize: 12
+                                                elide: Text.ElideRight
+                                                maximumLineCount: 1
+                                                width: Math.min(implicitWidth, 96)
+                                                anchors.verticalCenter: parent.verticalCenter
+                                            }
+
+                                            // Attention dot
+                                            Rectangle {
+                                                visible: trayItemBtn.modelData.status === Status.NeedsAttention
+                                                width: 4
+                                                height: 4
+                                                radius: 2
+                                                color: "#86b5a8"
+                                                anchors.verticalCenter: parent.verticalCenter
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: trayItemMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: mouse => {
+                                                if (mouse.button === Qt.RightButton) {
+                                                    trayItemBtn.modelData.secondaryActivate();
+                                                } else {
+                                                    trayItemBtn.modelData.activate();
+                                                }
+                                                root.closeRequested();
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // 5. Four hairline gauges (padding-top 16, border-top white@6%, gap 9)
                     Item {
                         width: parent.width
@@ -564,7 +686,7 @@ Scope {
                         }
                     }
 
-                    // 6. Bottom row: Lock, Suspend, Log out, Power off
+                    // 6. Bottom row: Lock, Suspend, Log out, Reboot, Power off
                     RowLayout {
                         width: parent.width
                         spacing: 6
@@ -574,6 +696,7 @@ Scope {
                                 { label: "Lock", key: "lock", danger: false },
                                 { label: "Suspend", key: "suspend", danger: false },
                                 { label: "Log out", key: "logout", danger: false },
+                                { label: "Reboot", key: "reboot", danger: false },
                                 { label: "Power off", key: "poweroff", danger: true }
                             ]
 

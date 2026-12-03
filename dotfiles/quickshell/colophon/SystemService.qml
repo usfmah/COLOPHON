@@ -96,6 +96,8 @@ Scope {
             actionProc.command = ["systemctl", "suspend"];
         } else if (action === "logout") {
             actionProc.command = ["niri", "msg", "action", "quit"];
+        } else if (action === "reboot") {
+            actionProc.command = ["systemctl", "reboot"];
         } else if (action === "poweroff") {
             actionProc.command = ["systemctl", "poweroff"];
         } else {
