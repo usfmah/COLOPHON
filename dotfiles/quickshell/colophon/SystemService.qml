@@ -23,6 +23,11 @@ Scope {
 
     property string powerProfile: "balanced"
 
+    property bool hasBattery: false
+    property int batteryPct: 0
+    property string batteryStatus: ""
+    readonly property bool batteryCharging: batteryStatus === "charging"
+
     property string sinkName: "Speakers"
     property int sinkVol: 50
     property string sourceName: "Microphone"
@@ -128,6 +133,11 @@ Scope {
                         root.btSub = d.bt.sub || "off";
                     }
                     if (d.powerProfile) root.powerProfile = d.powerProfile;
+                    if (d.battery) {
+                        root.hasBattery = !!d.battery.present;
+                        root.batteryPct = d.battery.pct || 0;
+                        root.batteryStatus = d.battery.status || "";
+                    }
                     if (d.sink) {
                         root.sinkName = d.sink.name || "Speakers";
                         root.sinkVol = d.sink.vol;

@@ -69,6 +69,45 @@ def get_bt():
     cnt = len([l for l in paired.splitlines() if l.strip().startswith("Device ")])
     return {"on": True, "sub": f"{cnt} paired"}
 
+def get_battery():
+    for path in sorted(glob.glob("/sys/class/power_supply/BAT*")):
+        try:
+            present = open(os.path.join(path, "present")).read().strip()
+            if present not in ("1", "yes", "True"):
+                continue
+        except Exception:
+            pass
+        pct = None
+        try:
+            pct = int(open(os.path.join(path, "capacity")).read().strip())
+        except Exception:
+            try:
+                now = int(open(os.path.join(path, "energy_now")).read().strip())
+                full = int(open(os.path.join(path, "energy_full")).read().strip())
+                if full > 0:
+                    pct = round(now * 100 / full)
+            except Exception:
+                pass
+        if pct is None:
+            continue
+        raw_status = ""
+        try:
+            raw_status = open(os.path.join(path, "status")).read().strip().lower()
+        except Exception:
+            pass
+        status_map = {
+            "charging": "charging",
+            "discharging": "discharging",
+            "full": "full",
+            "not charging": "not-charging",
+        }
+        return {
+            "present": True,
+            "pct": max(0, min(100, pct)),
+            "status": status_map.get(raw_status, "unknown" if raw_status else ""),
+        }
+    return {"present": False, "pct": 0, "status": ""}
+
 def get_power_profile():
     p = run(["powerprofilesctl", "get"]).strip()
     if p in ("power-saver", "balanced", "performance"):
@@ -155,6 +194,7 @@ def main():
         "eth": get_eth(),
         "bt": get_bt(),
         "powerProfile": get_power_profile(),
+        "battery": get_battery(),
         "sink": get_wp_node("@DEFAULT_AUDIO_SINK@", "Speakers"),
         "source": get_wp_node("@DEFAULT_AUDIO_SOURCE@", "Microphone"),
         "cpuTemp": get_cpu_temp(),

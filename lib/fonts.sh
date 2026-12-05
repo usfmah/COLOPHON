@@ -3,7 +3,7 @@
 
 install_fonts() {
     local font_dir="$HOME/.local/share/fonts/Newsreader"
-    local base_url="https://raw.githubusercontent.com/productiontype/Newsreader/main/fonts/variable"
+    local base_url="https://raw.githubusercontent.com/productiontype/Newsreader/master/fonts/variable/ttf"
 
     if [[ -f "$font_dir/Newsreader[opsz,wght].ttf" && -f "$font_dir/Newsreader-Italic[opsz,wght].ttf" ]]; then
         log_ok "Newsreader variable fonts already installed in $font_dir"

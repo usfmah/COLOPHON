@@ -31,17 +31,11 @@ input {
 
 // ─── Output ─────────────────────────────────────────────────────────────
 // Explicitly configure connected monitors for reliable initialization
-output "DP-1" {
-    mode "1920x1080@60.000"
-    scale 1.0
+output "eDP-1" {
+    mode "3840x2160@59.997"
+    scale 2.0
     transform "normal"
     position x=0 y=0
-}
-output "HDMI-A-1" {
-    mode "2560x1440@59.951"
-    scale 1.0
-    transform "normal"
-    position x=1920 y=0
 }
 
 // ─── Layout (Colophon) ──────────────────────────────────────────────────
@@ -555,6 +549,13 @@ environment {
     ELECTRON_OZONE_PLATFORM_HINT "wayland"
     SDL_VIDEODRIVER "wayland"
     EDITOR "nvim"
+
+    // User CLI tools for GUI-spawned processes (launcher `sh -c` launches,
+    // portal apps). Fish terminals get the same dirs via fish_add_path in
+    // conf.d/99-colophon.fish. Absolute paths: niri does not expand $HOME
+    // or ~ in this block.
+    PATH "/home/usfmah/.local/bin:/home/usfmah/.bun/bin:/home/usfmah/go/bin:/home/usfmah/.spicetify:/usr/local/bin:/usr/bin"
+
     XCURSOR_SIZE "24"
     _JAVA_AWT_WM_NONREPARENTING "1"
 }

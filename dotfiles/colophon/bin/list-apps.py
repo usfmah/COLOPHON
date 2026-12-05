@@ -30,14 +30,46 @@ def load_recent():
     return DEFAULT_RECENT
 
 def clean_exec(cmd):
-    return re.sub(r"\s*%[fFuUdDnNickvm]", "", cmd).strip()
+    if not cmd:
+        return ""
+    # Flatpak file-forwarding placeholders, e.g. "@@u %U @@" / "@@ @@" —
+    # leaving these in makes the `sh -c` launch fail for Flatpak apps.
+    cmd = re.sub(r"@@[^@]*@@", " ", cmd)
+    # Desktop-entry field codes (%f, %U, %i, %c, ... and %%). Quoted
+    # occurrences are intentionally left alone by requiring the code to
+    # be a whole token.
+    cmd = re.sub(r"(?<![^\s])%[fFuUdDnNickvm%](?![^\s])", " ", cmd)
+    cmd = re.sub(r"(^|\s)%[fFuUdDnNickvm%](?=\s|$)", " ", cmd)
+    # A now-dangling trailing "--" args separator (flatpak leftover).
+    cmd = re.sub(r"\s--\s*$", "", cmd.rstrip())
+    return cmd.strip()
+
+def application_dirs():
+    """Highest precedence first; the first entry for a given id wins."""
+    dirs = []
+    data_home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    dirs.append(os.path.join(data_home, "applications"))
+    # Per-user Flatpak exports (Discord, OBS, Telegram, ... on Fedora).
+    dirs.append(os.path.join(data_home, "flatpak", "exports", "share", "applications"))
+    xdg_dirs = os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share")
+    for base in xdg_dirs.split(":"):
+        if base:
+            dirs.append(os.path.join(base, "applications"))
+    # System Flatpak exports, and a hard-coded fallback if XDG_DATA_DIRS
+    # in the compositor session does not already include them.
+    dirs.append("/var/lib/flatpak/exports/share/applications")
+    dirs.append("/usr/local/share/applications")
+    dirs.append("/usr/share/applications")
+    seen_dirs = set()
+    unique = []
+    for d in dirs:
+        if d not in seen_dirs:
+            seen_dirs.add(d)
+            unique.append(d)
+    return unique
 
 def main():
-    dirs = [
-        "/usr/share/applications",
-        os.path.expanduser("~/.local/share/applications"),
-        "/var/lib/flatpak/exports/share/applications",
-    ]
+    dirs = application_dirs()
     seen = {}
     for d in dirs:
         if not os.path.isdir(d):
@@ -60,6 +92,8 @@ def main():
             if not name or not exec_cmd:
                 continue
             app_id = os.path.splitext(os.path.basename(path))[0]
+            if app_id in seen:
+                continue
             desc = (e.get("GenericName") or e.get("Comment") or "").strip()
             terminal = e.get("Terminal", "").lower() == "true"
             key = KEY_MAP.get(app_id.lower(), KEY_MAP.get(name.lower(), ""))
