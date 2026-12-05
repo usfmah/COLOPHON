@@ -550,6 +550,68 @@ PanelWindow {
                         color: Qt.rgba(1, 1, 1, 0.08)
                     }
 
+                    // Battery indicator: left of the clock, only when detected.
+                    // Verdigris while charging, warning tint when nearly
+                    // empty, parchment while discharging.
+                    Row {
+                        visible: barWin.hasBattery
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+
+                        Item {
+                            width: 24
+                            height: 12
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Rectangle {
+                                width: 20
+                                height: 11
+                                radius: 3
+                                border.width: 1
+                                border.color: "#858076"
+                                color: "transparent"
+
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 2
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: 5
+                                    radius: 1.5
+                                    width: Math.max(0, Math.round(16 * barWin.batteryPct / 100))
+                                    color: barWin.batteryCharging
+                                        ? "#86b5a8"
+                                        : (barWin.batteryPct <= 20 ? "#d48a7c" : "#b9b3a7")
+                                }
+                            }
+
+                            Rectangle {
+                                x: 21
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2
+                                height: 5
+                                radius: 1
+                                color: "#858076"
+                            }
+                        }
+
+                        Text {
+                            text: barWin.batteryPct + "%"
+                            color: barWin.batteryCharging ? "#86b5a8" : "#b9b3a7"
+                            font.family: "IBM Plex Mono"
+                            font.pointSize: 8.625
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+
+                    // Battery/clock divider (only when a battery is detected)
+                    Rectangle {
+                        visible: barWin.hasBattery
+                        width: 1
+                        height: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Qt.rgba(1, 1, 1, 0.08)
+                    }
+
                     // Clock button (height 26, radius 7, pad 0 10, gap 12): volume bars + eth + date + time
                     Rectangle {
                         id: clockBtn
@@ -648,68 +710,6 @@ PanelWindow {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: barWin.toggleSettings()
                             onWheel: wheel => barWin.adjustVolume(wheel.angleDelta.y)
-                        }
-                    }
-
-                    // Battery divider (only when a battery is detected)
-                    Rectangle {
-                        visible: barWin.hasBattery
-                        width: 1
-                        height: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: Qt.rgba(1, 1, 1, 0.08)
-                    }
-
-                    // Battery indicator: far-right, only when detected.
-                    // Verdigris while charging, warning tint when nearly
-                    // empty, parchment while discharging.
-                    Row {
-                        visible: barWin.hasBattery
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 6
-
-                        Item {
-                            width: 24
-                            height: 12
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            Rectangle {
-                                width: 20
-                                height: 11
-                                radius: 3
-                                border.width: 1
-                                border.color: "#858076"
-                                color: "transparent"
-
-                                Rectangle {
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: 2
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    height: 5
-                                    radius: 1.5
-                                    width: Math.max(0, Math.round(16 * barWin.batteryPct / 100))
-                                    color: barWin.batteryCharging
-                                        ? "#86b5a8"
-                                        : (barWin.batteryPct <= 20 ? "#d48a7c" : "#b9b3a7")
-                                }
-                            }
-
-                            Rectangle {
-                                x: 21
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 2
-                                height: 5
-                                radius: 1
-                                color: "#858076"
-                            }
-                        }
-
-                        Text {
-                            text: barWin.batteryPct + "%"
-                            color: barWin.batteryCharging ? "#86b5a8" : "#b9b3a7"
-                            font.family: "IBM Plex Mono"
-                            font.pointSize: 8.625
-                            anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }
